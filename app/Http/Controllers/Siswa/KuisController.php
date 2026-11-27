@@ -257,6 +257,43 @@ class KuisController extends Controller
                 ->first();
         }
 
+        // Susun daftar soal PG & Isian yang belum tepat (tanpa mengirim kunci jawaban)
+        $percobaan->load(['jawabanSiswa.soal', 'jawabanSiswa.pilihanJawaban']);
+        $petaJawaban = $percobaan->jawabanSiswa->keyBy('soal_id');
+        $petaSoal = $kuis->soal()->get()->keyBy('id');
+
+        $jumlahSoalOtomatis = 0;
+        $daftarSoalSalah = collect();
+
+        foreach (($percobaan->urutan_soal_teracak ?? []) as $indeks => $soalId) {
+            $soal = $petaSoal->get($soalId);
+            if (! $soal || ! $soal->dinilaiOtomatis()) {
+                continue;
+            }
+
+            $jumlahSoalOtomatis++;
+            $jawaban = $petaJawaban->get($soalId);
+            $apakahBenar = $jawaban && ((float) $jawaban->poin_diperoleh > 0);
+
+            if (! $apakahBenar) {
+                $teksJawabanSiswa = null;
+                if ($jawaban) {
+                    if ($soal->tipe_soal === 'pilihan_ganda') {
+                        $teksJawabanSiswa = $jawaban->pilihanJawaban?->teks_pilihan;
+                    } elseif ($soal->tipe_soal === 'isian' && trim((string) $jawaban->jawaban_teks) !== '') {
+                        $teksJawabanSiswa = $jawaban->jawaban_teks;
+                    }
+                }
+
+                $daftarSoalSalah->push([
+                    'nomor' => $indeks + 1,
+                    'pertanyaan' => $soal->pertanyaan,
+                    'tipe_soal' => $soal->tipe_soal,
+                    'jawaban_siswa' => $teksJawabanSiswa,
+                ]);
+            }
+        }
+
         return view('siswa.kuis.hasil', compact(
             'percobaan',
             'kuis',
@@ -264,7 +301,9 @@ class KuisController extends Controller
             'kesempatanTerpakai',
             'kesempatanSisa',
             'bisaCobaLagi',
-            'babBerikutnya'
+            'babBerikutnya',
+            'jumlahSoalOtomatis',
+            'daftarSoalSalah'
         ));
     }
 }

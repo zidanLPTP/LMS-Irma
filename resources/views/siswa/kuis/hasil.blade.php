@@ -107,8 +107,64 @@
 
             <!-- Pesan Pengingat Kerahasiaan Kunci Penelitian -->
             <p class="text-xs text-muted max-w-md mx-auto">
-                Kunci jawaban dan rincian benar/salah tidak ditampilkan untuk menjaga objektivitas instrumen penelitian sekolah.
+                Kunci jawaban tidak ditampilkan untuk menjaga kerahasiaan soal dan objektivitas instrumen penelitian sekolah.
             </p>
+
+            <!-- Daftar Review Soal Salah (PG & Isian Singkat) -->
+            @if ($jumlahSoalOtomatis > 0)
+                <div class="pt-4 border-t border-border text-left space-y-3">
+                    @if ($daftarSoalSalah->isEmpty())
+                        <div class="p-4 rounded-2xl bg-green-50 border border-green-200 flex items-center gap-3 text-green-800">
+                            <x-ikon nama="check-circle" ukuran="20" class="shrink-0 text-green-700" />
+                            <p class="text-xs sm:text-sm font-bold">
+                                Semua jawaban Pilihan Ganda &amp; Isian Singkatmu sudah benar.
+                            </p>
+                        </div>
+                    @else
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-sm font-extrabold text-ink">
+                                Soal yang Belum Tepat ({{ $daftarSoalSalah->count() }} dari {{ $jumlahSoalOtomatis }})
+                            </h2>
+                            <span class="text-xs font-semibold text-muted">
+                                Pelajari kembali bagian ini
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            @foreach ($daftarSoalSalah as $item)
+                                <div class="p-4 rounded-2xl bg-[#F8FAF9] border border-border/80 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <span class="text-xs font-extrabold text-muted">
+                                            Soal #{{ $item['nomor'] }} &bull; {{ $item['tipe_soal'] === 'isian' ? 'Isian Singkat' : 'Pilihan Ganda' }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-danger">
+                                            <x-ikon nama="x" ukuran="12" />
+                                            <span>Salah</span>
+                                        </span>
+                                    </div>
+
+                                    <p class="text-sm font-bold text-ink leading-relaxed whitespace-pre-line">{{ $item['pertanyaan'] }}</p>
+
+                                    <div class="text-xs bg-white rounded-xl px-3 py-2 border border-border/70">
+                                        <span class="font-bold text-muted">Jawabanmu: </span>
+                                        @if (! empty($item['jawaban_siswa']))
+                                            <span class="font-semibold text-ink">{{ $item['jawaban_siswa'] }}</span>
+                                        @else
+                                            <span class="italic text-muted">Tidak dijawab</span>
+                                        @endif
+                                    </div>
+
+                                    @if ($item['tipe_soal'] === 'isian')
+                                        <p class="text-[11px] text-muted">
+                                            Catatan: Bila hanya berbeda penulisan atau salah ketik, guru tetap dapat meninjau ulang jawabanmu.
+                                        </p>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
 
             <!-- Tombol Navigasi Lanjutan -->
             <div class="pt-4 border-t border-border flex flex-wrap items-center justify-center gap-3">
