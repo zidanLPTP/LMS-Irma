@@ -290,6 +290,7 @@ class KuisController extends Controller
                     'pertanyaan' => $soal->pertanyaan,
                     'tipe_soal' => $soal->tipe_soal,
                     'jawaban_siswa' => $teksJawabanSiswa,
+                    'umpan_balik' => $soal->umpan_balik_salah,
                 ]);
             }
         }

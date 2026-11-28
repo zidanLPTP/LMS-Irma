@@ -47,11 +47,12 @@ class ReviewHasilKuisTest extends TestCase
         $opsi1Benar = PilihanJawaban::create(['soal_id' => $soalBenar->id, 'teks_pilihan' => 'Mitokondria', 'apakah_benar' => true, 'urutan' => 1]);
         PilihanJawaban::create(['soal_id' => $soalBenar->id, 'teks_pilihan' => 'Lisosom', 'apakah_benar' => false, 'urutan' => 2]);
 
-        // Soal 2: PG (akan dijawab SALAH)
+        // Soal 2: PG (akan dijawab SALAH, punya umpan balik dari Irma)
         $soalPgSalah = Soal::create([
             'kuis_id' => $kuis->id,
             'tipe_soal' => 'pilihan_ganda',
             'pertanyaan' => 'Organel tempat sintesis protein?',
+            'umpan_balik_salah' => 'Ingat materi sintesis protein pada Bab 1.',
             'bobot_poin' => 10,
             'urutan' => 2,
         ]);
@@ -132,10 +133,12 @@ class ReviewHasilKuisTest extends TestCase
         // Menampilkan jumlah soal salah (2 dari 3)
         $response->assertSee('Soal yang Belum Tepat (2 dari 3)');
 
-        // Soal yang salah tampil beserta jawaban siswa & tanda Salah
+        // Soal yang salah tampil beserta jawaban siswa, tanda Salah, dan umpan balik Irma langsung (tanpa prefix)
         $response->assertSee('Soal #2');
         $response->assertSee('Organel tempat sintesis protein?');
         $response->assertSee('Vakuola');
+        $response->assertSee('Ingat materi sintesis protein pada Bab 1.');
+        $response->assertDontSee('Penjelasan Guru:');
 
         $response->assertSee('Soal #3');
         $response->assertSee('Proses pembelahan sel tubuh disebut?');
@@ -225,5 +228,28 @@ class ReviewHasilKuisTest extends TestCase
         $resPost->assertSee('Pertanyaan posttest salah?');
         $resPost->assertSee('Nukleus');
         $resPost->assertDontSee('Kloroplas');
+    }
+
+    public function test_admin_dapat_mengisi_dan_mengubah_umpan_balik_salah_saat_membuat_soal(): void
+    {
+        $admin = User::factory()->create(['peran' => 'admin', 'aktif' => true]);
+        $bab = Bab::create(['judul' => 'Bab Uji', 'urutan' => 1, 'status_terbit' => true]);
+        $kuis = Kuis::create(['bab_id' => $bab->id, 'judul' => 'Kuis Uji', 'tipe_kuis' => 'kuis_bab']);
+
+        $this->actingAs($admin)->post(route('admin.kuis.soal.store', $kuis), [
+            'tipe_soal' => 'pilihan_ganda',
+            'pertanyaan' => 'Fungsi kloroplas?',
+            'umpan_balik_salah' => 'Kloroplas berperan dalam fotosintesis pada tumbuhan.',
+            'bobot_poin' => 10,
+            'kunci_benar' => '0',
+            'pilihan' => [
+                ['teks' => 'Fotosintesis'],
+                ['teks' => 'Respirasi'],
+            ],
+        ])->assertRedirect(route('admin.kuis.soal.index', $kuis));
+
+        $soal = Soal::where('pertanyaan', 'Fungsi kloroplas?')->first();
+        $this->assertNotNull($soal);
+        $this->assertEquals('Kloroplas berperan dalam fotosintesis pada tumbuhan.', $soal->umpan_balik_salah);
     }
 }

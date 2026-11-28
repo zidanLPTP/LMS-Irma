@@ -35,6 +35,7 @@ class SoalRequest extends FormRequest
         return [
             'tipe_soal' => [$punyaJawaban ? 'nullable' : 'required', 'in:pilihan_ganda,isian,esai'],
             'pertanyaan' => ['required', 'string'],
+            'umpan_balik_salah' => ['nullable', 'string', 'max:2000'],
             'bobot_poin' => [$punyaJawaban ? 'nullable' : 'required', 'integer', 'min:1'],
             'pilihan' => ['nullable', 'array'],
             'pilihan.*.teks' => ['nullable', 'string'],

@@ -101,6 +101,14 @@
                     </div>
                 </div>
 
+                <!-- Umpan Balik Jika Salah (Opsional, untuk semua kuis PG & Isian) -->
+                <div x-show="tipeSoal !== 'esai'" class="pt-2 border-t border-border">
+                    <label for="umpan_balik_salah" class="block text-sm font-bold text-ink mb-1">Umpan Balik Jika Salah (Opsional)</label>
+                    <textarea id="umpan_balik_salah" name="umpan_balik_salah" rows="2" placeholder="Contoh: Periksa kembali materi tentang fungsi organel sel pada Bab 1."
+                        class="w-full rounded-xl border border-border px-3.5 py-2.5 text-ink bg-white focus:outline-none focus:ring-2 focus:ring-green-700 text-sm">{{ old('umpan_balik_salah') }}</textarea>
+                    <p class="text-xs text-muted mt-1">Ditampilkan di halaman hasil setelah kuis selesai bila jawaban siswa pada soal ini salah. Kosongkan jika tidak diperlukan.</p>
+                </div>
+
                 <div class="pt-4 flex items-center justify-end gap-3 border-t border-border">
                     <x-tombol tipe="garis" href="{{ route('admin.kuis.soal.index', $kuis) }}">Batal</x-tombol>
                     <x-tombol tipe="utama" type="submit">Simpan Butir Soal</x-tombol>

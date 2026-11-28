@@ -14,6 +14,7 @@ class Soal extends Model
         'kuis_id',
         'tipe_soal',
         'pertanyaan',
+        'umpan_balik_salah',
         'bobot_poin',
         'urutan',
     ];

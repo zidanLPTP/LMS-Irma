@@ -154,6 +154,12 @@
                                         @endif
                                     </div>
 
+                                    @if (! empty(trim((string) ($item['umpan_balik'] ?? ''))))
+                                        <div class="text-xs bg-[#FEF3C7]/60 text-ink rounded-xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line">
+                                            {{ $item['umpan_balik'] }}
+                                        </div>
+                                    @endif
+
                                     @if ($item['tipe_soal'] === 'isian')
                                         <p class="text-[11px] text-muted">
                                             Catatan: Bila hanya berbeda penulisan atau salah ketik, guru tetap dapat meninjau ulang jawabanmu.

@@ -33,6 +33,7 @@ class SoalController extends Controller
             $soal = $kuis->soal()->create([
                 'tipe_soal' => $tipe,
                 'pertanyaan' => $request->validated('pertanyaan'),
+                'umpan_balik_salah' => $tipe !== 'esai' ? ($request->validated('umpan_balik_salah') ?: null) : null,
                 'bobot_poin' => $request->validated('bobot_poin'),
                 'urutan' => $urutanMaks + 1,
             ]);
@@ -83,10 +84,11 @@ class SoalController extends Controller
         $punyaJawaban = $soal->jawabanSiswa()->exists();
 
         if ($punyaJawaban) {
-            // Hanya izinkan pembaruan teks pertanyaan dan teks opsi pilihan ganda yang ada
+            // Hanya izinkan pembaruan teks pertanyaan, umpan balik salah, dan teks opsi pilihan ganda yang ada
             DB::transaction(function () use ($request, $soal) {
                 $soal->update([
                     'pertanyaan' => $request->validated('pertanyaan'),
+                    'umpan_balik_salah' => ! $soal->isEsai() ? ($request->validated('umpan_balik_salah') ?: null) : null,
                 ]);
 
                 if ($soal->tipe_soal === 'pilihan_ganda' && $request->has('pilihan_terkunci')) {
@@ -111,6 +113,7 @@ class SoalController extends Controller
             $soal->update([
                 'tipe_soal' => $tipe,
                 'pertanyaan' => $request->validated('pertanyaan'),
+                'umpan_balik_salah' => $tipe !== 'esai' ? ($request->validated('umpan_balik_salah') ?: null) : null,
                 'bobot_poin' => $request->validated('bobot_poin'),
             ]);
 
