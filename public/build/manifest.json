@@ -1,0 +1,33 @@
+{
+  "node_modules/pdfjs-dist/build/pdf.worker.min.mjs": {
+    "file": "assets/pdf.worker.min-CjEcRF4W.mjs",
+    "src": "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-CCx5i2kp.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-Dn19Xo5K.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "css": [
+      "assets/app-U0Zsyrl3.css"
+    ],
+    "assets": [
+      "assets/pdf.worker.min-CjEcRF4W.mjs"
+    ]
+  },
+  "resources/js/detak-jantung.js": {
+    "file": "assets/detak-jantung-C0wZyD81.js",
+    "name": "detak-jantung",
+    "src": "resources/js/detak-jantung.js",
+    "isEntry": true
+  }
+}
