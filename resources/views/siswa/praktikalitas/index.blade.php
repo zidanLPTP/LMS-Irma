@@ -80,10 +80,6 @@
         @else
             <!-- Formulir Pengisian Lembar Praktikalitas -->
             <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border border-green-200/80 p-6 sm:p-8 space-y-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-white text-green-700 border border-green-200 shadow-xs">
-                    <x-ikon nama="clipboard-list" ukuran="15" />
-                    Instrumen Penelitian Praktikalitas Media
-                </span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
                     Lembar Praktikalitas Penggunaan Website
                 </h1>

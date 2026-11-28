@@ -4,10 +4,6 @@
         <x-kartu class="p-6 sm:p-8 bg-white border border-border">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="space-y-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-green-50 text-green-700 border border-green-200">
-                        <x-ikon nama="leaf" ukuran="14" />
-                        Alur Belajar Mandiri
-                    </span>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
                         Halo, {{ auth()->user()->nama_lengkap }}!
                     </h1>
