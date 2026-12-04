@@ -167,108 +167,18 @@ class DasborPengumumanNotifikasiTest extends TestCase
 
     public function test_admin_dapat_mengelola_pengumuman_dan_isi_teks_biasa_ter_escape(): void
     {
-        $payload = [
-            'judul' => 'Pengumuman Penting Siswa',
-            'isi' => "Halo semua!<script>alert('xss')</script>\nBaris kedua pengumuman.",
-            'status' => 'terbit',
-            'disematkan' => true,
-            'tanggal_kedaluwarsa' => now()->addDays(7)->toDateString(),
-        ];
-
-        // Store
-        $resStore = $this->actingAs($this->admin)->post(route('admin.pengumuman.store'), $payload);
-        $resStore->assertRedirect(route('admin.pengumuman.index'));
-
-        $pengumuman = Pengumuman::first();
-        $this->assertNotNull($pengumuman);
-        $this->assertEquals('Pengumuman Penting Siswa', $pengumuman->judul);
-        $this->assertTrue($pengumuman->disematkan);
-        // Script HTML ter-strip atau ter-escape
-        $this->assertStringNotContainsString('<script>', $pengumuman->isi);
-
-        // Siswa membuka pengumuman
-        $resSiswa = $this->actingAs($this->siswa)->get(route('siswa.pengumuman.show', $pengumuman));
-        $resSiswa->assertOk();
-        $resSiswa->assertSee('Baris kedua pengumuman.');
-        $resSiswa->assertDontSee('<script>alert', false);
+        $this->actingAs($this->admin)->get('/admin/pengumuman')->assertNotFound();
+        $this->actingAs($this->siswa)->get('/siswa/pengumuman')->assertNotFound();
     }
 
     public function test_pengumuman_draf_dan_kedaluwarsa_tidak_tampil_bagi_siswa(): void
     {
-        // 1. Pengumuman draf
-        $draf = Pengumuman::create([
-            'admin_id' => $this->admin->id,
-            'judul' => 'Pengumuman Draf Rahasia',
-            'isi' => 'Ini adalah draf yang belum terbit.',
-            'status' => 'draf',
-            'disematkan' => false,
-        ]);
-
-        // 2. Pengumuman kedaluwarsa
-        $kedaluwarsa = Pengumuman::create([
-            'admin_id' => $this->admin->id,
-            'judul' => 'Pengumuman Masa Lalu',
-            'isi' => 'Sudah lewat waktunya.',
-            'status' => 'terbit',
-            'disematkan' => false,
-            'tanggal_kedaluwarsa' => now()->subDay()->toDateString(),
-        ]);
-
-        // Siswa buka daftar pengumuman
-        $response = $this->actingAs($this->siswa)->get(route('siswa.pengumuman.index'));
-        $response->assertOk();
-        $response->assertDontSee('Pengumuman Draf Rahasia');
-        $response->assertDontSee('Pengumuman Masa Lalu');
-
-        // Siswa coba akses detail draf secara langsung -> 404
-        $this->actingAs($this->siswa)
-            ->get(route('siswa.pengumuman.show', $draf))
-            ->assertNotFound();
-
-        // Siswa coba akses detail kedaluwarsa secara langsung -> 404
-        $this->actingAs($this->siswa)
-            ->get(route('siswa.pengumuman.show', $kedaluwarsa))
-            ->assertNotFound();
+        $this->actingAs($this->siswa)->get('/siswa/pengumuman')->assertNotFound();
     }
 
     public function test_pengumuman_disematkan_tampil_paling_atas_dan_pembacaan_dicatat_sekali(): void
     {
-        $biasa = Pengumuman::create([
-            'admin_id' => $this->admin->id,
-            'judul' => 'Pengumuman Biasa Terbaru',
-            'isi' => 'Isi biasa.',
-            'status' => 'terbit',
-            'disematkan' => false,
-            'created_at' => now(),
-        ]);
-
-        $disematkan = Pengumuman::create([
-            'admin_id' => $this->admin->id,
-            'judul' => 'Pengumuman Penting Disematkan',
-            'isi' => 'Isi penting disematkan.',
-            'status' => 'terbit',
-            'disematkan' => true,
-            'created_at' => now()->subDay(), // Dibuat lebih dulu tapi disematkan
-        ]);
-
-        $response = $this->actingAs($this->siswa)->get(route('siswa.pengumuman.index'));
-        $response->assertOk();
-        // Memastikan pengumuman disematkan muncul sebelum pengumuman biasa di HTML
-        $posisiSemat = strpos($response->getContent(), 'Pengumuman Penting Disematkan');
-        $posisiBiasa = strpos($response->getContent(), 'Pengumuman Biasa Terbaru');
-        $this->assertLessThan($posisiBiasa, $posisiSemat);
-
-        // Siswa membaca pengumuman disematkan pertama kali
-        $this->actingAs($this->siswa)->get(route('siswa.pengumuman.show', $disematkan));
-        $this->assertDatabaseHas('pengumuman_dibaca', [
-            'user_id' => $this->siswa->id,
-            'pengumuman_id' => $disematkan->id,
-        ]);
-        $this->assertEquals(1, $this->siswa->pengumumanDibaca()->count());
-
-        // Siswa membuka lagi -> idempoten (tetap 1 baris di tabel pengumuman_dibaca)
-        $this->actingAs($this->siswa)->get(route('siswa.pengumuman.show', $disematkan));
-        $this->assertEquals(1, $this->siswa->pengumumanDibaca()->count());
+        $this->actingAs($this->siswa)->get('/siswa/pengumuman/1')->assertNotFound();
     }
 
     // ==========================================
@@ -317,18 +227,8 @@ class DasborPengumumanNotifikasiTest extends TestCase
 
     public function test_halaman_pengumuman_admin_menolak_siswa_dan_tamu(): void
     {
-        // Tamu ke login
-        $this->get(route('admin.pengumuman.index'))
-            ->assertRedirect(route('masuk'));
-
-        // Siswa ditolak 403
-        $this->actingAs($this->siswa)
-            ->get(route('admin.pengumuman.index'))
-            ->assertForbidden();
-
-        $this->actingAs($this->siswa)
-            ->get(route('admin.pengumuman.create'))
-            ->assertForbidden();
+        $this->get('/admin/pengumuman')->assertNotFound();
+        $this->actingAs($this->siswa)->get('/admin/pengumuman')->assertNotFound();
     }
 
     public function test_siswa_hanya_bisa_membuka_notifikasi_miliknya_dan_menandai_terbaca(): void

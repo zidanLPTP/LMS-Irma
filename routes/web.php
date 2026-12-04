@@ -23,9 +23,9 @@ use App\Http\Controllers\Siswa\DetakJantungController;
 use App\Http\Controllers\Siswa\GameEdukasiController;
 use App\Http\Controllers\Siswa\NilaiSayaController;
 use App\Http\Controllers\Siswa\NotifikasiController;
+use App\Http\Controllers\Siswa\PanduanController;
 use App\Http\Controllers\Siswa\PasswordController;
 use App\Http\Controllers\Siswa\PencarianController;
-use App\Http\Controllers\Siswa\PengumumanController;
 use App\Http\Controllers\Siswa\PraktikalitasController;
 use App\Http\Controllers\Siswa\ProfilController;
 use Illuminate\Support\Facades\Route;
@@ -86,9 +86,8 @@ Route::middleware(['auth', 'peran:siswa', 'periksa.status', 'catat.aktivitas'])-
     // Rekapitulasi Nilai Siswa
     Route::get('/nilai', [NilaiSayaController::class, 'index'])->name('nilai.index');
 
-    // Pengumuman Siswa
-    Route::get('/pengumuman', [PengumumanController::class, 'index'])->name('pengumuman.index');
-    Route::get('/pengumuman/{pengumuman}', [PengumumanController::class, 'show'])->name('pengumuman.show');
+    // Panduan Penggunaan Website (Siswa)
+    Route::get('/panduan', [PanduanController::class, 'index'])->name('panduan.index');
 
     // Notifikasi Siswa
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
@@ -117,8 +116,11 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::get('pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan.edit');
     Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');
 
-    // Pengumuman Admin
-    Route::resource('pengumuman', App\Http\Controllers\Admin\PengumumanController::class)->except(['show']);
+    // Kelola Panduan Penggunaan Website (menggantikan menu Pengumuman yang dinonaktifkan)
+    Route::resource('panduan', App\Http\Controllers\Admin\PanduanController::class)->except(['show']);
+    Route::post('panduan/{panduan}/toggle', [App\Http\Controllers\Admin\PanduanController::class, 'toggle'])->name('panduan.toggle');
+    Route::post('panduan/{panduan}/naik', [App\Http\Controllers\Admin\PanduanController::class, 'naikkanUrutan'])->name('panduan.naik');
+    Route::post('panduan/{panduan}/turun', [App\Http\Controllers\Admin\PanduanController::class, 'turunkanUrutan'])->name('panduan.turun');
 
     // Kelola Bab
     Route::resource('bab', BabController::class)->except(['show']);

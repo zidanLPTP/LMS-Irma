@@ -76,9 +76,9 @@
                 <x-ikon nama="users" ukuran="18" />
                 <span>Kelola Pengguna</span>
             </a>
-            <a href="{{ route('admin.pengumuman.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold {{ request()->routeIs('admin.pengumuman.*') ? 'bg-green-100 text-green-700' : 'text-ink hover:bg-green-50' }}">
-                <x-ikon nama="megaphone" ukuran="18" />
-                <span>Pengumuman</span>
+            <a href="{{ route('admin.panduan.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold {{ request()->routeIs('admin.panduan.*') ? 'bg-green-100 text-green-700' : 'text-ink hover:bg-green-50' }}">
+                <x-ikon nama="info" ukuran="18" />
+                <span>Panduan Web</span>
             </a>
             <a href="{{ route('admin.pengaturan.edit') }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold {{ request()->routeIs('admin.pengaturan.*') ? 'bg-green-100 text-green-700' : 'text-ink hover:bg-green-50' }}">
                 <x-ikon nama="settings" ukuran="18" />
@@ -171,9 +171,9 @@
                     <x-ikon nama="users" ukuran="20" />
                     <span>Kelola Pengguna</span>
                 </a>
-                <a href="{{ route('admin.pengumuman.index') }}" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors {{ request()->routeIs('admin.pengumuman.*') ? 'bg-green-100 text-green-700' : 'text-ink hover:bg-green-50' }}">
-                    <x-ikon nama="megaphone" ukuran="20" />
-                    <span>Pengumuman</span>
+                <a href="{{ route('admin.panduan.index') }}" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors {{ request()->routeIs('admin.panduan.*') ? 'bg-green-100 text-green-700' : 'text-ink hover:bg-green-50' }}">
+                    <x-ikon nama="info" ukuran="20" />
+                    <span>Panduan Web</span>
                 </a>
             </div>
 

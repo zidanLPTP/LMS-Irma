@@ -419,10 +419,10 @@ class PengaturanDanNilaiTest extends TestCase
             ->assertOk()
             ->assertSee('Beranda')
             ->assertSee('Nilai Saya')
-            ->assertSee('Pengumuman')
+            ->assertSee('Panduan')
             ->assertSee('Profil')
             ->assertSee(route('siswa.nilai.index'))
-            ->assertSee(route('siswa.pengumuman.index'))
+            ->assertSee(route('siswa.panduan.index'))
             ->assertSee(route('siswa.profil.edit'));
     }
 

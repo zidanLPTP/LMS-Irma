@@ -65,10 +65,10 @@
                         <x-ikon nama="award" ukuran="16" />
                         <span>Nilai Saya</span>
                     </a>
-                    <a href="{{ route('siswa.pengumuman.index') }}"
-                        class="px-2.5 py-2 rounded-xl text-[13px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors {{ request()->routeIs('siswa.pengumuman.*') ? 'bg-green-100 text-green-800' : 'text-muted hover:text-ink hover:bg-surface' }}">
-                        <x-ikon nama="megaphone" ukuran="16" />
-                        <span>Pengumuman</span>
+                    <a href="{{ route('siswa.panduan.index') }}"
+                        class="px-2.5 py-2 rounded-xl text-[13px] font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors {{ request()->routeIs('siswa.panduan.*') ? 'bg-green-100 text-green-800' : 'text-muted hover:text-ink hover:bg-surface' }}">
+                        <x-ikon nama="info" ukuran="16" />
+                        <span>Panduan</span>
                     </a>
                 </nav>
             </div>

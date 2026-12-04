@@ -208,15 +208,9 @@ class Langkah15KeamananDanAuditTest extends TestCase
             ->assertRedirect(route('siswa.kuis.show', $kuisTerkunci))
             ->assertSessionHas('galat');
 
-        // 5. Pengumuman: Siswa tidak bisa membaca pengumuman berstatus draf
-        $pengumumanDraf = Pengumuman::create([
-            'judul' => 'Pengumuman Draf Rahasia',
-            'isi' => 'Belum boleh dibaca siapapun',
-            'status' => 'draf',
-            'admin_id' => $this->admin->id,
-        ]);
+        // 5. Pengumuman dinonaktifkan: Rute pengumuman mengembalikan 404
         $this->actingAs($this->siswaA)
-            ->get(route('siswa.pengumuman.show', $pengumumanDraf))
+            ->get('/siswa/pengumuman/1')
             ->assertNotFound();
 
         // 6. Siswa A menebak URL admin pengguna milik Siswa B
