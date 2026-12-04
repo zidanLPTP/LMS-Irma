@@ -1,6 +1,25 @@
 <x-layouts.siswa judul="Lembar Praktikalitas Media">
     <div class="space-y-6">
-        @if ($sudahMengisi)
+        @if ($terkunci ?? false)
+            <div class="bg-white rounded-2xl border border-border p-8 sm:p-10 text-center space-y-4">
+                <div class="w-14 h-14 rounded-full bg-surface text-muted border border-border flex items-center justify-center mx-auto">
+                    <x-ikon nama="lock" ukuran="28" />
+                </div>
+                <div class="space-y-1.5">
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">
+                        Lembar Praktikalitas Media Masih Terkunci
+                    </h1>
+                    <p class="text-sm text-muted max-w-md mx-auto leading-relaxed">
+                        Kamu dapat mengisi lembar praktikalitas ini setelah menyelesaikan seluruh bab materi dan mengerjakan <strong>Posttest</strong>.
+                    </p>
+                </div>
+                <div class="pt-2">
+                    <x-tombol tipe="utama" href="{{ route('siswa.beranda') }}" class="text-xs">
+                        Kembali ke Tahapan Belajar
+                    </x-tombol>
+                </div>
+            </div>
+        @elseif ($sudahMengisi)
             <!-- Tampilan Jika Sudah Mengisi -->
             <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border border-green-200 p-6 sm:p-8 text-center space-y-4">
                 <div class="w-16 h-16 rounded-full bg-green-700 text-white flex items-center justify-center mx-auto shadow-md">

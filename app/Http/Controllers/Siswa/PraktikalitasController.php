@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\InstrumenPraktikalitas;
 use App\Models\ResponPraktikalitas;
 use App\Models\SaranPraktikalitas;
+use App\Services\BukaAksesService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,12 +15,17 @@ use Illuminate\View\View;
 
 class PraktikalitasController extends Controller
 {
+    public function __construct(
+        protected BukaAksesService $bukaAksesService
+    ) {}
+
     /**
      * Tampilkan formulir atau hasil pengisian praktikalitas oleh siswa.
      */
     public function index(): View
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $userId = $user->id;
         $sudahMengisi = ResponPraktikalitas::where('user_id', $userId)->exists();
 
         if ($sudahMengisi) {
@@ -32,8 +38,17 @@ class PraktikalitasController extends Controller
 
             return view('siswa.praktikalitas.index', [
                 'sudahMengisi' => true,
+                'terkunci' => false,
                 'responList' => $responList,
                 'saran' => $saran,
+            ]);
+        }
+
+        if (! $this->bukaAksesService->apakahPraktikalitasTerbuka($user)) {
+            return view('siswa.praktikalitas.index', [
+                'sudahMengisi' => false,
+                'terkunci' => true,
+                'instrumen' => collect(),
             ]);
         }
 
@@ -41,6 +56,7 @@ class PraktikalitasController extends Controller
 
         return view('siswa.praktikalitas.index', [
             'sudahMengisi' => false,
+            'terkunci' => false,
             'instrumen' => $instrumen,
         ]);
     }
@@ -50,7 +66,14 @@ class PraktikalitasController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $userId = $user->id;
+
+        if (! $this->bukaAksesService->apakahPraktikalitasTerbuka($user)) {
+            return redirect()
+                ->route('siswa.praktikalitas.index')
+                ->with('galat', 'Lembar Praktikalitas Media baru dapat diisi setelah kamu menyelesaikan Posttest.');
+        }
 
         // Cegah pengisian ganda
         if (ResponPraktikalitas::where('user_id', $userId)->exists()) {
@@ -77,7 +100,7 @@ class PraktikalitasController extends Controller
 
         $validated = $request->validate($rules, $messages);
 
-        DB::transaction(function () use ($userId, $validated, $request) {
+        DB::transaction(function () use ($userId, $validated) {
             foreach ($validated['skor'] as $instrumenId => $nilaiSkor) {
                 ResponPraktikalitas::create([
                     'user_id' => $userId,

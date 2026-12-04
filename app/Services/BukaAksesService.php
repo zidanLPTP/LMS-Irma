@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Models\Bab;
+use App\Models\InstrumenPraktikalitas;
 use App\Models\Kuis;
 use App\Models\PercobaanKuis;
 use App\Models\ProgresMateri;
+use App\Models\ResponPraktikalitas;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -59,6 +61,30 @@ class BukaAksesService
         }
 
         return false;
+    }
+
+    /**
+     * Cek apakah Lembar Praktikalitas Media sudah terbuka untuk siswa.
+     * Terbuka setelah siswa menyelesaikan Posttest (atau bab terakhir bila Posttest belum dibuat).
+     */
+    public function apakahPraktikalitasTerbuka(User $user): bool
+    {
+        $posttest = Kuis::where('tipe_kuis', 'posttest')->first();
+
+        if ($posttest) {
+            return PercobaanKuis::where('kuis_id', $posttest->id)
+                ->where('user_id', $user->id)
+                ->where('dibatalkan', false)
+                ->where('status_pengerjaan', 'selesai')
+                ->exists();
+        }
+
+        $babTerbit = Bab::where('status_terbit', true)->orderBy('urutan')->get();
+        if ($babTerbit->isNotEmpty()) {
+            return $this->apakahBabSelesai($babTerbit->last(), $user);
+        }
+
+        return $this->apakahPretestSelesai($user);
     }
 
     /**
@@ -225,6 +251,16 @@ class BukaAksesService
                 ->groupBy('user_id')
             : collect();
 
+        // 3b. Cek apakah instrumen praktikalitas tersedia dan siapa saja yang sudah mengisi
+        $adaPraktikalitas = InstrumenPraktikalitas::exists();
+        $praktikalitasSelesaiUserIds = $adaPraktikalitas
+            ? ResponPraktikalitas::whereIn('user_id', $userIds)
+                ->select('user_id')
+                ->distinct()
+                ->pluck('user_id')
+                ->flip()
+            : collect();
+
         // 4. Hitung di memori untuk tiap siswa
         $hasilSemua = [];
         foreach ($userIds as $uid) {
@@ -299,8 +335,10 @@ class BukaAksesService
             }
 
             // C. Posttest
+            $posttestSelesaiUntukPraktikalitas = $babSebelumnyaSelesai;
             if ($posttest) {
                 $selesai = $percobaanSiswa->contains(fn ($p) => (int) $p->kuis_id === (int) $posttest->id);
+                $posttestSelesaiUntukPraktikalitas = $selesai;
                 $babTerakhir = $babTerbit->last();
                 $terbuka = false;
                 if ($selesai) {
@@ -325,6 +363,24 @@ class BukaAksesService
                     'judul' => $posttest->judul,
                     'model' => $posttest,
                     'status' => $status,
+                ];
+            }
+
+            // D. Lembar Praktikalitas Media (di paling bawah setelah Posttest)
+            if ($adaPraktikalitas) {
+                $sudahIsiPraktikalitas = $praktikalitasSelesaiUserIds->has($uid);
+                $statusPraktikalitas = 'terkunci';
+                if ($sudahIsiPraktikalitas) {
+                    $statusPraktikalitas = 'selesai';
+                } elseif ($posttestSelesaiUntukPraktikalitas) {
+                    $statusPraktikalitas = 'terbuka';
+                }
+
+                $langkah[] = [
+                    'tipe' => 'praktikalitas',
+                    'judul' => 'Lembar Praktikalitas Media',
+                    'model' => null,
+                    'status' => $statusPraktikalitas,
                 ];
             }
 

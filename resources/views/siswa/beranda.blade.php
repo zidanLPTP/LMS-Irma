@@ -60,6 +60,11 @@
                                     <span>Lanjutkan Belajar</span>
                                     <x-ikon nama="arrow-right" ukuran="16" />
                                 </x-tombol>
+                            @elseif ($langkahLanjutan['tipe'] === 'praktikalitas')
+                                <x-tombol tipe="utama" href="{{ route('siswa.praktikalitas.index') }}" class="w-full justify-center !min-h-[42px] text-xs">
+                                    <span>Isi Lembar Praktikalitas</span>
+                                    <x-ikon nama="arrow-right" ukuran="16" />
+                                </x-tombol>
                             @else
                                 <x-tombol tipe="utama" href="{{ route('siswa.kuis.show', $langkahLanjutan['model']) }}" class="w-full justify-center !min-h-[42px] text-xs">
                                     <span>Kerjakan {{ $langkahLanjutan['judul'] }}</span>
@@ -139,8 +144,8 @@
             </div>
         @endif
 
-        <!-- Menu Aktivitas Pendukung (Game Edukasi & Lembar Praktikalitas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Menu Aktivitas Pendukung (Game Edukasi) -->
+        <div>
             <a href="{{ route('siswa.game-edukasi.index') }}"
                 class="bg-white rounded-2xl border border-border p-4 sm:p-5 flex items-center justify-between hover:border-green-600 hover:shadow-xs transition-all group">
                 <div class="flex items-center gap-3.5">
@@ -155,24 +160,6 @@
                     </div>
                 </div>
                 <div class="text-muted group-hover:text-green-700 group-hover:translate-x-1 transition-all">
-                    <x-ikon nama="chevron-right" ukuran="20" />
-                </div>
-            </a>
-
-            <a href="{{ route('siswa.praktikalitas.index') }}"
-                class="bg-white rounded-2xl border border-border p-4 sm:p-5 flex items-center justify-between hover:border-green-600 hover:shadow-xs transition-all group">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                        <x-ikon nama="clipboard-check" ukuran="22" />
-                    </div>
-                    <div>
-                        <h3 class="font-extrabold text-ink text-sm sm:text-base group-hover:text-emerald-700 transition-colors">
-                            Lembar Praktikalitas Media
-                        </h3>
-                        <p class="text-xs text-muted">Beri penilaian kepraktisan website untuk penelitian</p>
-                    </div>
-                </div>
-                <div class="text-muted group-hover:text-emerald-700 group-hover:translate-x-1 transition-all">
                     <x-ikon nama="chevron-right" ukuran="20" />
                 </div>
             </a>
@@ -206,6 +193,8 @@
                                 @elseif ($isTerbuka)
                                     @if ($item['tipe'] === 'bab')
                                         <x-ikon nama="book-open" ukuran="20" />
+                                    @elseif ($item['tipe'] === 'praktikalitas')
+                                        <x-ikon nama="clipboard-check" ukuran="20" />
                                     @else
                                         <x-ikon nama="clipboard-list" ukuran="20" />
                                     @endif
@@ -218,7 +207,7 @@
                                 <div class="flex items-center gap-2">
                                     <span class="text-xs font-black uppercase tracking-wider
                                         {{ $isSelesai ? 'text-green-800' : ($isTerbuka ? 'text-green-800' : 'text-ink') }}">
-                                        Langkah {{ $index + 1 }} &bull; {{ ucfirst($item['tipe']) }}
+                                        Langkah {{ $index + 1 }} &bull; {{ $item['tipe'] === 'praktikalitas' ? 'Angket Penelitian' : ucfirst($item['tipe']) }}
                                     </span>
                                 </div>
                                 <h3 class="text-base font-extrabold text-ink leading-snug">
@@ -227,6 +216,10 @@
                                 @if ($item['tipe'] === 'bab' && $item['model']->deskripsi)
                                     <p class="text-xs text-muted line-clamp-1">
                                         {{ $item['model']->deskripsi }}
+                                    </p>
+                                @elseif ($item['tipe'] === 'praktikalitas')
+                                    <p class="text-xs text-muted line-clamp-1">
+                                        Beri penilaian kepraktisan website setelah menuntaskan seluruh bab dan Posttest.
                                     </p>
                                 @endif
                             </div>
@@ -243,6 +236,10 @@
                                     <x-tombol tipe="garis" href="{{ route('siswa.bab.show', $item['model']) }}" class="!min-h-[38px] !px-3.5 !py-1 text-xs font-bold">
                                         Buka Bab
                                     </x-tombol>
+                                @elseif ($item['tipe'] === 'praktikalitas')
+                                    <x-tombol tipe="garis" href="{{ route('siswa.praktikalitas.index') }}" class="!min-h-[38px] !px-3.5 !py-1 text-xs font-bold">
+                                        Lihat Respon
+                                    </x-tombol>
                                 @endif
                             @elseif ($isTerbuka)
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
@@ -251,6 +248,11 @@
                                 @if ($item['tipe'] === 'bab')
                                     <x-tombol tipe="utama" href="{{ route('siswa.bab.show', $item['model']) }}" class="!min-h-[38px] !px-4 !py-1.5 text-xs font-bold">
                                         <span>Mulai Belajar</span>
+                                        <x-ikon nama="arrow-right" ukuran="14" />
+                                    </x-tombol>
+                                @elseif ($item['tipe'] === 'praktikalitas')
+                                    <x-tombol tipe="utama" href="{{ route('siswa.praktikalitas.index') }}" class="!min-h-[38px] !px-4 !py-1.5 text-xs font-bold">
+                                        <span>Isi Praktikalitas</span>
                                         <x-ikon nama="arrow-right" ukuran="14" />
                                     </x-tombol>
                                 @else
