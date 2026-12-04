@@ -29,7 +29,7 @@ class HeaderKeamanan
             ."style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             ."font-src 'self' https://fonts.gstatic.com data:; "
             ."img-src 'self' data:; "
-            ."frame-src 'self' https://www.youtube-nocookie.com; "
+            ."frame-src 'self' https://www.youtube-nocookie.com https://h5p.org https://*.h5p.org; "
             ."worker-src 'self' blob:; "
             ."connect-src 'self';";
 

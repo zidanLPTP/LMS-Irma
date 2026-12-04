@@ -4,7 +4,7 @@
     "src": "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CCx5i2kp.css",
+    "file": "assets/app-BUX9iAfw.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",

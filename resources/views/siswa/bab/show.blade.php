@@ -50,9 +50,11 @@
                             <div class="flex items-center justify-between gap-4">
                                 <div class="flex items-center gap-4 min-w-0">
                                     <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0
-                                        {{ $materi->tipe === 'pdf' ? 'bg-red-50 text-red-700' : 'bg-red-50 text-red-600' }}">
+                                        {{ $materi->tipe === 'h5p' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' }}">
                                         @if ($materi->tipe === 'pdf')
                                             <x-ikon nama="file-text" ukuran="24" />
+                                        @elseif ($materi->tipe === 'h5p')
+                                            <x-ikon nama="layers" ukuran="24" />
                                         @else
                                             <x-ikon nama="video" ukuran="24" />
                                         @endif
@@ -61,7 +63,7 @@
                                     <div class="min-w-0 space-y-0.5">
                                         <div class="flex items-center gap-2">
                                             <span class="text-xs font-bold text-muted uppercase">
-                                                Materi {{ $index + 1 }} &bull; {{ $materi->tipe === 'pdf' ? 'Dokumen PDF' : 'Video YouTube' }}
+                                                Materi {{ $index + 1 }} &bull; {{ $materi->tipe === 'pdf' ? 'Dokumen PDF' : ($materi->tipe === 'h5p' ? 'Interaktif H5P' : 'Video YouTube') }}
                                             </span>
                                         </div>
                                         <h3 class="text-base font-extrabold text-ink truncate group-hover:text-green-700 transition-colors">

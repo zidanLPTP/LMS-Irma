@@ -16,6 +16,7 @@ class Materi extends Model
         'tipe',
         'berkas_pdf',
         'url_youtube',
+        'url_h5p',
         'urutan',
     ];
 

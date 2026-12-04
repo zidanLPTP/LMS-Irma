@@ -36,7 +36,7 @@
 
                 <div>
                     <label class="block text-sm font-bold text-ink mb-1">Tipe Konten</label>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label class="flex items-center gap-2 p-3 rounded-xl border border-border cursor-pointer hover:bg-green-50" :class="{ 'border-green-700 bg-green-50': tipeKonten === 'pdf' }">
                             <input type="radio" name="tipe" value="pdf" x-model="tipeKonten" class="text-green-700 focus:ring-green-700">
                             <span class="text-sm font-bold text-ink">Slide PDF</span>
@@ -44,6 +44,10 @@
                         <label class="flex items-center gap-2 p-3 rounded-xl border border-border cursor-pointer hover:bg-sky-50" :class="{ 'border-sky-700 bg-sky-50': tipeKonten === 'youtube' }">
                             <input type="radio" name="tipe" value="youtube" x-model="tipeKonten" class="text-sky-700 focus:ring-sky-700">
                             <span class="text-sm font-bold text-ink">Video YouTube</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-3 rounded-xl border border-border cursor-pointer hover:bg-amber-50" :class="{ 'border-amber-600 bg-amber-50': tipeKonten === 'h5p' }">
+                            <input type="radio" name="tipe" value="h5p" x-model="tipeKonten" class="text-amber-700 focus:ring-amber-700">
+                            <span class="text-sm font-bold text-ink">Interaktif H5P</span>
                         </label>
                     </div>
                 </div>
@@ -62,6 +66,14 @@
                     <input type="url" id="url_youtube" name="url_youtube" value="{{ old('url_youtube') }}" placeholder="https://www.youtube.com/watch?v=xxxxxx atau youtu.be/xxxxxx"
                         class="w-full rounded-xl border border-border px-3.5 py-2.5 text-ink bg-white focus:outline-none focus:ring-2 focus:ring-sky-700 text-sm">
                     <p class="text-xs text-muted">Sistem otomatis menyajikan melalui domain aman youtube-nocookie.com.</p>
+                </div>
+
+                <!-- Input H5P -->
+                <div x-show="tipeKonten === 'h5p'" class="space-y-1">
+                    <label for="url_h5p" class="block text-sm font-bold text-ink">Tautan atau Kode Embed H5P (h5p.org)</label>
+                    <input type="text" id="url_h5p" name="url_h5p" value="{{ old('url_h5p') }}" placeholder="https://h5p.org/h5p/embed/12345 atau tempel kode <iframe> dari h5p.org"
+                        class="w-full rounded-xl border border-border px-3.5 py-2.5 text-ink bg-white focus:outline-none focus:ring-2 focus:ring-amber-700 text-sm">
+                    <p class="text-xs text-muted">Bisa langsung tempel link halaman/embed h5p.org maupun kode <code>&lt;iframe&gt;</code> utuhnya; sistem otomatis mengambil tautan amannya.</p>
                 </div>
 
                 <div class="pt-4 flex items-center justify-end gap-3 border-t border-border">

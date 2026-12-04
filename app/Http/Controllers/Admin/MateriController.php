@@ -31,6 +31,7 @@ class MateriController extends Controller
         $tipe = $request->validated('tipe');
         $berkasPdfPath = null;
         $urlYoutube = null;
+        $urlH5p = null;
 
         if ($tipe === 'pdf') {
             $berkas = $request->file('berkas_pdf');
@@ -39,6 +40,8 @@ class MateriController extends Controller
             $berkasPdfPath = $berkas->storeAs('materi', $namaUnik, 'local');
         } elseif ($tipe === 'youtube') {
             $urlYoutube = $this->bersihkanUrlYoutube($request->validated('url_youtube'));
+        } elseif ($tipe === 'h5p') {
+            $urlH5p = $request->validated('url_h5p');
         }
 
         $urutanMaksimal = (int) $bab->materi()->max('urutan');
@@ -48,6 +51,7 @@ class MateriController extends Controller
             'tipe' => $tipe,
             'berkas_pdf' => $berkasPdfPath,
             'url_youtube' => $urlYoutube,
+            'url_h5p' => $urlH5p,
             'urutan' => $urutanMaksimal + 1,
         ]);
 
@@ -79,12 +83,21 @@ class MateriController extends Controller
                 $dataPembaruan['berkas_pdf'] = $berkas->storeAs('materi', $namaUnik, 'local');
             }
             $dataPembaruan['url_youtube'] = null;
+            $dataPembaruan['url_h5p'] = null;
         } elseif ($tipe === 'youtube') {
             $dataPembaruan['url_youtube'] = $this->bersihkanUrlYoutube($request->validated('url_youtube'));
             if ($materi->berkas_pdf && Storage::disk('local')->exists($materi->berkas_pdf)) {
                 Storage::disk('local')->delete($materi->berkas_pdf);
             }
             $dataPembaruan['berkas_pdf'] = null;
+            $dataPembaruan['url_h5p'] = null;
+        } elseif ($tipe === 'h5p') {
+            $dataPembaruan['url_h5p'] = $request->validated('url_h5p');
+            if ($materi->berkas_pdf && Storage::disk('local')->exists($materi->berkas_pdf)) {
+                Storage::disk('local')->delete($materi->berkas_pdf);
+            }
+            $dataPembaruan['berkas_pdf'] = null;
+            $dataPembaruan['url_youtube'] = null;
         }
 
         $materi->update($dataPembaruan);

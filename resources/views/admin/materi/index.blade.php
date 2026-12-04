@@ -60,6 +60,10 @@
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-success border border-green-300">
                                             Slide PDF
                                         </span>
+                                    @elseif ($materi->tipe === 'h5p')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-[#FEF3C7] text-warning-700 border border-[#FDE68A]">
+                                            Interaktif H5P
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700 border border-sky-300">
                                             Video YouTube
@@ -70,6 +74,10 @@
                                     @if ($materi->tipe === 'pdf')
                                         <span class="font-mono">{{ basename($materi->berkas_pdf) }}</span>
                                         <span class="text-[10px] text-muted block">(Storage Privat)</span>
+                                    @elseif ($materi->tipe === 'h5p')
+                                        <a href="{{ $materi->url_h5p }}" target="_blank" rel="noopener noreferrer" class="text-warning-700 hover:underline font-mono">
+                                            {{ Str::limit($materi->url_h5p, 40) }}
+                                        </a>
                                     @else
                                         <a href="{{ $materi->url_youtube }}" target="_blank" rel="noopener" class="text-sky-700 hover:underline font-mono">
                                             {{ Str::limit($materi->url_youtube, 40) }}

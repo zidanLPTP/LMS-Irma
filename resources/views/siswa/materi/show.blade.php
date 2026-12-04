@@ -8,7 +8,7 @@
             </a>
 
             <span class="text-xs font-bold text-muted uppercase">
-                {{ $materi->tipe === 'pdf' ? 'Dokumen PDF' : 'Video YouTube' }}
+                {{ $materi->tipe === 'pdf' ? 'Dokumen PDF' : ($materi->tipe === 'h5p' ? 'Interaktif H5P' : 'Video YouTube') }}
             </span>
         </div>
 
@@ -55,6 +55,28 @@
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen>
                     </iframe>
+                </div>
+            </x-kartu>
+        @elseif ($materi->tipe === 'h5p')
+            <!-- Penampil Konten Interaktif H5P -->
+            <x-kartu class="p-3 sm:p-4 bg-white border border-border space-y-3">
+                <div class="w-full overflow-hidden rounded-xl bg-surface/40">
+                    <iframe
+                        src="{{ $materi->url_h5p }}"
+                        title="{{ $materi->judul }}"
+                        loading="lazy"
+                        class="w-full min-h-[420px] sm:min-h-[540px] border-0 rounded-xl bg-white"
+                        allowfullscreen="allowfullscreen"
+                        allow="geolocation *; microphone *; camera *; midi *; encrypted-media *">
+                    </iframe>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-1 text-xs text-muted">
+                    <span>Jika tampilan terasa sempit di layar HP, kamu bisa membukanya di tab penuh.</span>
+                    <a href="{{ $materi->url_h5p }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1 font-bold text-green-700 hover:underline shrink-0">
+                        <span>Buka di Tab Baru</span>
+                        <x-ikon nama="external-link" ukuran="13" />
+                    </a>
                 </div>
             </x-kartu>
         @elseif ($materi->tipe === 'pdf')
